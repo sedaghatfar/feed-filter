@@ -1,4 +1,9 @@
-(() => {
+(async () => {
+  const { blockShorts, hideShorts } = await FeedFilterSettings.getEnabledFilters("youtube");
+  if (!blockShorts && !hideShorts) {
+    return;
+  }
+
   const HIDDEN_MARKER = "feedFilterYoutubeHidden";
   const BLOCKED_CLASS = "feed-filter-youtube-shorts-blocked";
   const STYLE_ID = "feed-filter-youtube-style";
@@ -107,10 +112,10 @@
 
     overlay = document.createElement("div");
     overlay.id = OVERLAY_ID;
+    overlay.className = "feed-filter-content-block-overlay";
     overlay.innerHTML =
       '<div class="feed-filter-youtube-card">' +
         "<h1>YouTube Shorts blocked</h1>" +
-        "<p>Shorts pages and Shorts shelves are hidden on YouTube.</p>" +
         '<a href="https://www.youtube.com/">Go to YouTube Home</a>' +
       "</div>";
 
@@ -270,9 +275,13 @@
       return;
     }
 
-    hideStaticShortsContainers(root);
-    hideShortsFromAnchors(root);
-    applyShortsPageState();
+    if (hideShorts) {
+      hideStaticShortsContainers(root);
+      hideShortsFromAnchors(root);
+    }
+    if (blockShorts) {
+      applyShortsPageState();
+    }
   }
 
   function wrapHistoryMethod(methodName) {

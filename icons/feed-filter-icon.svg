@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Feed Filter">
+  <rect width="128" height="128" rx="28" fill="#2a241d"/>
+  <path d="M35 32h58v15H52v17h35v15H52v32H35z" fill="#f7f4ee"/>
+  <path d="M83 82h13v14H83z" fill="#d6a45d"/>
+</svg>

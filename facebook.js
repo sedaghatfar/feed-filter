@@ -1,4 +1,9 @@
-(() => {
+(async () => {
+  const { reels } = await FeedFilterSettings.getEnabledFilters("facebook");
+  if (!reels) {
+    return;
+  }
+
   const HIDDEN_MARKER = "feedFilterHidden";
 
   function hideElement(element) {

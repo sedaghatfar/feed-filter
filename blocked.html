@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Site blocked · Feed Filter</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Feed Filter</p>
+      <div id="reddit-feed" class="block-reason">
+        <h1>Reddit feed blocked</h1>
+        <p>You can still open direct discussion links and browse feeds in your allowed subreddits.</p>
+        <form class="reddit-search" action="https://www.reddit.com/search/">
+          <label for="reddit-query">Search Reddit</label>
+          <input id="reddit-query" type="search" name="q" required>
+          <button type="submit">Search</button>
+        </form>
+      </div>
+      <div id="reddit-community" class="block-reason">
+        <h1>Subreddit blocked</h1>
+        <p>This subreddit’s feeds and discussion threads are blocked in your Reddit settings.</p>
+      </div>
+      <div class="default-block-reason">
+        <h1>Site blocked</h1>
+        <p>This site is blocked in your Feed Filter settings.</p>
+      </div>
+      <a class="button-link" href="options.html">Open settings</a>
+    </main>
+  </body>
+</html>

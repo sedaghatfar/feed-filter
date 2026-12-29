@@ -1,23 +1,43 @@
 {
   "manifest_version": 3,
-  "name": "Feed Filter 2.3.0",
-  "version": "2.3.0",
-  "description": "Adds pause screens on selected social sites, blocks Instagram Reels feed and YouTube Shorts, hides Facebook Reels, hides Reddit fanart/cosplay posts, and defers Reddit images plus X images and videos until clicked.",
+  "name": "Feed Filter 2.7.0",
+  "version": "2.7.0",
+  "description": "Set delays or block supported social sites, hide distracting feeds, and optionally track daily visits on your device.",
+  "icons": {
+    "16": "icons/icon16.png",
+    "32": "icons/icon32.png",
+    "48": "icons/icon48.png",
+    "128": "icons/icon128.png"
+  },
+  "permissions": [
+    "storage",
+    "offscreen"
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  },
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_title": "Feed Filter settings"
+  },
+  "options_ui": {
+    "page": "options.html",
+    "open_in_tab": true
+  },
   "content_scripts": [
     {
       "matches": [
-        "*://reddit.com/*",
-        "*://*.reddit.com/*",
-        "*://instagram.com/*",
-        "*://*.instagram.com/*",
-        "*://facebook.com/*",
-        "*://*.facebook.com/*",
-        "*://tiktok.com/*",
-        "*://*.tiktok.com/*",
-        "*://x.com/*",
-        "*://*.x.com/*"
+        "https://*.reddit.com/*",
+        "https://*.instagram.com/*",
+        "https://*.facebook.com/*",
+        "https://*.tiktok.com/*",
+        "https://*.x.com/*",
+        "https://*.youtube.com/*"
       ],
       "js": [
+        "settings.js",
         "pause.js"
       ],
       "run_at": "document_start"
@@ -28,41 +48,60 @@
         "https://facebook.com/*"
       ],
       "js": [
+        "settings.js",
         "facebook.js"
       ],
       "run_at": "document_idle"
     },
     {
       "matches": [
-        "*://reddit.com/*",
-        "*://*.reddit.com/*",
-        "*://x.com/*",
-        "*://*.x.com/*"
+        "https://reddit.com/*",
+        "https://*.reddit.com/*",
+        "https://x.com/*",
+        "https://*.x.com/*"
       ],
       "js": [
+        "settings.js",
         "reddit.js"
       ],
       "run_at": "document_start"
     },
     {
       "matches": [
-        "*://instagram.com/*",
-        "*://*.instagram.com/*"
+        "https://instagram.com/*",
+        "https://*.instagram.com/*"
       ],
       "js": [
+        "settings.js",
         "instagram.js"
       ],
       "run_at": "document_start"
     },
     {
       "matches": [
-        "*://youtube.com/*",
-        "*://www.youtube.com/*"
+        "https://youtube.com/*",
+        "https://www.youtube.com/*"
       ],
       "js": [
-        "youtube.js"
+        "settings.js",
+        "youtube.js",
+        "youtube-thumbnail-url.js",
+        "youtube-thumbnails.js"
       ],
       "run_at": "document_start"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["blocked.html"],
+      "matches": [
+        "https://*.reddit.com/*",
+        "https://*.instagram.com/*",
+        "https://*.facebook.com/*",
+        "https://*.tiktok.com/*",
+        "https://*.x.com/*",
+        "https://*.youtube.com/*"
+      ]
     }
   ]
 }
