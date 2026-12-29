@@ -1,4 +1,9 @@
-(() => {
+(async () => {
+  const { reels } = await FeedFilterSettings.getEnabledFilters("instagram");
+  if (!reels) {
+    return;
+  }
+
   const BLOCKED_CLASS = "feed-filter-instagram-reels-blocked";
   const STYLE_ID = "feed-filter-instagram-style";
   const OVERLAY_ID = "feed-filter-instagram-overlay";
@@ -86,6 +91,7 @@
 
     overlay = document.createElement("div");
     overlay.id = OVERLAY_ID;
+    overlay.className = "feed-filter-content-block-overlay";
     overlay.innerHTML =
       '<div class="feed-filter-instagram-card">' +
         "<h1>Instagram Reels blocked</h1>" +

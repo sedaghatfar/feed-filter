@@ -1,7 +1,13 @@
-(() => {
+(async () => {
   const hostname = window.location.hostname;
+  const site = FeedFilterSettings.getSiteKey(hostname);
+  const { fanart, cosplay, images } = await FeedFilterSettings.getEnabledFilters(site);
+  if (!fanart && !cosplay && !images) {
+    return;
+  }
+
   const SITE = (() => {
-    if (hostname === "reddit.com" || hostname.endsWith(".reddit.com")) {
+    if (site === "reddit") {
       return {
         key: "reddit",
         label: "Reddit",
@@ -28,7 +34,7 @@
       };
     }
 
-    if (hostname === "x.com" || hostname.endsWith(".x.com")) {
+    if (site === "x") {
       return {
         key: "x",
         label: "X",
@@ -91,7 +97,8 @@
         '<text x="400" y="340" text-anchor="middle" font-family="Arial, sans-serif" font-size="30" fill="#52646f">Click to load</text>' +
       "</svg>"
     );
-  const REDDIT_BLOCKED_FLAIR_PATTERN = /\b(?:fan[\s-]?art|cosplay)\b/i;
+  const FAN_ART_FLAIR_PATTERN = /\bfan[\s-]?art\b/i;
+  const COSPLAY_FLAIR_PATTERN = /\bcosplay\b/i;
   const IMAGE_MARKER = "feedFilterDeferredImage";
   const IMAGE_ATTR = "data-feed-filter-deferred-image";
   const VIDEO_MARKER = "feedFilterDeferredVideo";
@@ -303,7 +310,8 @@
     }
 
     const flairText = getRedditFlairText(post);
-    const shouldHide = REDDIT_BLOCKED_FLAIR_PATTERN.test(flairText);
+    const shouldHide = (fanart && FAN_ART_FLAIR_PATTERN.test(flairText)) ||
+      (cosplay && COSPLAY_FLAIR_PATTERN.test(flairText));
 
     if (shouldHide) {
       post.dataset.feedFilterHiddenFlair = "1";
@@ -397,6 +405,13 @@
 
   function shouldSkipVideo(video) {
     if (!(video instanceof HTMLVideoElement)) {
+      return true;
+    }
+
+    // X's player continuously manages playback while its timeline scrolls. Altering
+    // its video methods can leave the player in a stuck state, so only X images are
+    // deferred; X videos retain their native playback controls.
+    if (SITE.key === "x") {
       return true;
     }
 
@@ -585,6 +600,9 @@
     }
 
     video.pause();
+    video.defaultMuted = true;
+    video.muted = true;
+    video.volume = 0;
   }
 
   function ensureDeferredVideoGuard(video) {
@@ -594,7 +612,25 @@
 
     video.dataset.feedFilterVideoGuardAttached = "1";
     video.addEventListener("play", () => enforceDeferredVideo(video), true);
+    video.addEventListener("playing", () => enforceDeferredVideo(video), true);
     video.addEventListener("loadeddata", () => enforceDeferredVideo(video), true);
+    video.addEventListener("volumechange", () => enforceDeferredVideo(video), true);
+
+    // X can call video.play() directly as tweets enter the viewport. Shadow the
+    // instance method while the video's overlay is present so those calls never
+    // start playback. The inherited method is restored when the user clicks load.
+    Object.defineProperty(video, "play", {
+      configurable: true,
+      value() {
+        if (this.dataset[VIDEO_MARKER] === "1") {
+          enforceDeferredVideo(this);
+          return Promise.resolve();
+        }
+
+        return HTMLMediaElement.prototype.play.apply(this, arguments);
+      }
+    });
+    video.dataset.feedFilterVideoPlayBlocked = "1";
   }
 
   function createVideoOverlay(video) {
@@ -659,6 +695,18 @@
       video.removeAttribute("autoplay");
     }
 
+    const originalMuted = video.dataset.feedFilterOriginalVideoMuted;
+    video.defaultMuted = originalMuted === "1";
+    video.muted = originalMuted === "1";
+
+    const originalVolume = Number(video.dataset.feedFilterOriginalVideoVolume);
+    video.volume = Number.isFinite(originalVolume) ? originalVolume : 1;
+
+    if (video.dataset.feedFilterVideoPlayBlocked === "1") {
+      delete video.play;
+      delete video.dataset.feedFilterVideoPlayBlocked;
+    }
+
     const container = findVideoOverlayContainer(video);
     if (container instanceof HTMLElement) {
       const overlay = container.querySelector(`[${VIDEO_OVERLAY_ATTR}="1"]`);
@@ -690,6 +738,8 @@
     video.dataset[VIDEO_MARKER] = "1";
     video.dataset.feedFilterOriginalVideoPreload = video.getAttribute("preload") || "";
     video.dataset.feedFilterOriginalVideoAutoplay = video.hasAttribute("autoplay") ? "1" : "";
+    video.dataset.feedFilterOriginalVideoMuted = video.muted ? "1" : "";
+    video.dataset.feedFilterOriginalVideoVolume = String(video.volume);
 
     video.setAttribute("preload", "none");
     video.removeAttribute("autoplay");
@@ -704,10 +754,14 @@
       return;
     }
 
-    scanRedditPostFilters(root);
+    if (fanart || cosplay) {
+      scanRedditPostFilters(root);
+    }
 
     if (root instanceof HTMLImageElement) {
-      deferImage(root);
+      if (images) {
+        deferImage(root);
+      }
       return;
     }
 
@@ -716,9 +770,9 @@
       return;
     }
 
-    root.querySelectorAll("img").forEach((img) => {
-      deferImage(img);
-    });
+    if (images) {
+      root.querySelectorAll("img").forEach(deferImage);
+    }
 
     root.querySelectorAll("video").forEach((video) => {
       deferVideo(video);
@@ -787,8 +841,10 @@
   injectStyles();
   scan(document);
 
-  document.addEventListener("click", handleActivation, true);
-  document.addEventListener("keydown", handleActivation, true);
+  if (images) {
+    document.addEventListener("click", handleActivation, true);
+    document.addEventListener("keydown", handleActivation, true);
+  }
   document.addEventListener("click", handleVideoActivation, true);
   document.addEventListener("keydown", handleVideoActivation, true);
 

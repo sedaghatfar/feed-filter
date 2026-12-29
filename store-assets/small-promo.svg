@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="440" height="280" viewBox="0 0 440 280" role="img" aria-label="Feed Filter promotional image">
+  <rect width="440" height="280" fill="#f7f4ee"/>
+  <circle cx="352" cy="-8" r="170" fill="#ead8bd"/>
+  <rect x="40" y="52" width="86" height="86" rx="20" fill="#2a241d"/>
+  <path d="M62 72h42v11H75v12h25v11H75v22H62z" fill="#f7f4ee"/>
+  <rect x="97" y="111" width="10" height="11" fill="#d6a45d"/>
+  <text x="40" y="181" fill="#2a241d" font-family="Georgia, serif" font-size="38" font-weight="700">Feed Filter</text>
+  <text x="40" y="218" fill="#5d5042" font-family="Arial, sans-serif" font-size="18">Pause. Notice. Choose.</text>
+</svg>

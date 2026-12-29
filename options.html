@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Feed Filter settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <p class="eyebrow">Feed Filter</p>
+      <h1>Settings</h1>
+      <form id="settings-form">
+        <fieldset id="settings" aria-label="Feed Filter settings" disabled>
+          <label class="consent">
+            <input id="enabled" type="checkbox">
+            Enable Feed Filter
+          </label>
+          <section aria-labelledby="site-controls">
+            <h2 id="site-controls">Site controls</h2>
+            <p>Choose a pause, individual feed filters, or both. Blocking a site takes priority. Saved changes apply when you open or reload a site.</p>
+            <div id="sites"></div>
+            <p id="delay-help" class="fine-print">Leave the starting delay blank to use the site's default. The maximum delay below also applies to the first visit.</p>
+          </section>
+          <section aria-labelledby="daily-counts">
+            <h2 id="daily-counts">Privacy and daily counts</h2>
+            <label class="consent">
+              <input id="consent" type="checkbox" aria-describedby="counts-help">
+              Count visits to paused sites
+            </label>
+            <p id="counts-help" class="fine-print">Visit counts stay on this device and reset daily. <a href="privacy.html" target="_blank">Privacy policy</a></p>
+          </section>
+          <section aria-labelledby="pause-delays">
+            <h2 id="pause-delays">Pause delays</h2>
+            <div class="delay-controls">
+              <label class="number-label">
+                Maximum delay
+                <span class="number-with-unit">
+                  <input id="max-delay" type="number" min="1" step="1" required aria-label="Maximum delay in seconds">
+                  <span aria-hidden="true">sec</span>
+                </span>
+              </label>
+              <label class="number-label">
+                Increase per revisit
+                <span class="number-with-unit">
+                  <input id="delay-increment" type="number" min="0" step="1" required
+                    aria-label="Increase per revisit in seconds" aria-describedby="increment-help">
+                  <span aria-hidden="true">sec</span>
+                </span>
+              </label>
+            </div>
+            <p id="increment-help" class="fine-print">With daily visit counts on, each revisit to the same site adds this many seconds up to the maximum. Set the increase to 0 for a fixed delay.</p>
+          </section>
+          <div class="actions">
+            <button type="submit">Save settings</button>
+            <button id="clear" class="secondary" type="button">Clear daily counts</button>
+          </div>
+        </fieldset>
+        <p id="status" class="status" role="status"></p>
+      </form>
+    </main>
+    <template id="site-row">
+      <article class="site-row">
+        <div class="site-heading">
+          <h3></h3>
+          <label class="checkbox-label">
+            <input class="site-block" type="checkbox">
+            Block site
+          </label>
+        </div>
+        <div class="site-actions">
+          <label class="checkbox-label">
+            <input class="site-pause" type="checkbox">
+            Pause
+          </label>
+          <label class="number-label">
+            Starting delay
+            <span class="number-with-unit">
+              <input class="site-delay" type="number" min="1" step="1" aria-describedby="delay-help">
+              <span aria-hidden="true">sec</span>
+            </span>
+          </label>
+        </div>
+        <div class="site-filters" role="group"></div>
+      </article>
+    </template>
+    <template id="subreddit-fields">
+      <div class="subreddit-settings">
+        <p id="subreddit-help" class="fine-print">Enter subreddit names or links, separated by commas or new lines. Blocked subreddits take priority.</p>
+        <div class="subreddit-lists">
+          <label>
+            Allowed subreddits
+            <textarea class="allowed-subreddits" rows="3" aria-describedby="subreddit-help allowed-help"></textarea>
+            <span id="allowed-help" class="fine-print">Keep these feeds available when Reddit feed blocking is on.</span>
+          </label>
+          <label>
+            Blocked subreddits
+            <textarea class="blocked-subreddits" rows="3" aria-describedby="subreddit-help blocked-help"></textarea>
+            <span id="blocked-help" class="fine-print">Block feeds and discussions from these subreddits.</span>
+          </label>
+        </div>
+      </div>
+    </template>
+    <script src="settings.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>
