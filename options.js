@@ -1,6 +1,6 @@
 const {
-  enabledKey, siteSettingsKey, pauseSettingsKey, maxStartingDelaySeconds, maxDelaySeconds,
-  sites, getSiteSettings, normalizeSubreddit, getPauseSettings
+  enabledKey, siteSettingsKey, pauseSettingsKey, activeHoursKey, weekdays, maxStartingDelaySeconds, maxDelaySeconds,
+  sites, getSiteSettings, normalizeSubreddit, getPauseSettings, getActiveHours
 } = FeedFilterSettings;
 const CONSENT_KEY = "usageConsent";
 
@@ -168,4 +168,110 @@ clearButton.addEventListener("click", async () => {
 
 loadSettings().catch(() => {
   status.textContent = "Settings could not be loaded. Reload this page to try again.";
+});
+
+const scheduleForm = document.getElementById("active-hours-form");
+const scheduleFieldset = document.getElementById("schedule");
+const activeDays = document.getElementById("active-days");
+const todayHelp = document.getElementById("today-help");
+const startTime = document.getElementById("start-time");
+const endTime = document.getElementById("end-time");
+const scheduleStatus = document.getElementById("schedule-status");
+const dayInputs = new Map();
+let savedSchedule;
+
+for (const [day, name] of weekdays) {
+  const label = document.createElement("label");
+  label.className = "checkbox-label";
+  const input = document.createElement("input");
+  input.type = "checkbox";
+  label.append(input, name);
+  activeDays.append(label);
+  dayInputs.set(day, input);
+}
+
+function updateDayLock() {
+  const today = new Date().getDay();
+  const lockToday = savedSchedule?.days.includes(today) === true;
+  for (const [day, input] of dayInputs) {
+    input.disabled = lockToday && day === today;
+    if (input.disabled) {
+      input.checked = true;
+    }
+  }
+  todayHelp.hidden = !lockToday;
+}
+
+const tabs = [...document.querySelectorAll(".settings-tabs [role=tab]")];
+function selectTab(selectedTab) {
+  for (const tab of tabs) {
+    const selected = tab === selectedTab;
+    tab.setAttribute("aria-selected", String(selected));
+    tab.tabIndex = selected ? 0 : -1;
+    document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+  }
+  updateDayLock();
+}
+
+for (const [index, tab] of tabs.entries()) {
+  tab.addEventListener("click", () => selectTab(tab));
+  tab.addEventListener("keydown", (event) => {
+    const destinations = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    };
+    if (!Object.hasOwn(destinations, event.key)) {
+      return;
+    }
+    event.preventDefault();
+    const nextTab = tabs[destinations[event.key]];
+    selectTab(nextTab);
+    nextTab.focus();
+  });
+}
+
+window.addEventListener("focus", updateDayLock);
+document.getElementById("select-all-days").addEventListener("click", () => {
+  for (const input of dayInputs.values()) {
+    input.checked = true;
+  }
+});
+
+async function loadSchedule() {
+  const stored = await chrome.storage.local.get(activeHoursKey);
+  savedSchedule = getActiveHours(stored[activeHoursKey]);
+  for (const [day, input] of dayInputs) {
+    input.checked = savedSchedule.days.includes(day);
+  }
+  startTime.value = savedSchedule.start;
+  endTime.value = savedSchedule.end;
+  updateDayLock();
+  scheduleFieldset.disabled = false;
+}
+
+scheduleForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  scheduleStatus.textContent = "";
+  scheduleFieldset.disabled = true;
+  try {
+    const stored = await chrome.storage.local.get(activeHoursKey);
+    savedSchedule = getActiveHours(stored[activeHoursKey]);
+    updateDayLock();
+    const days = [...dayInputs.keys()].filter((day) => dayInputs.get(day).checked);
+    const schedule = getActiveHours({ days, start: startTime.value, end: endTime.value });
+    await chrome.storage.local.set({ [activeHoursKey]: schedule });
+    savedSchedule = schedule;
+    updateDayLock();
+    scheduleStatus.textContent = "Schedule saved. It applies when you open or reload a site.";
+  } catch {
+    scheduleStatus.textContent = "The schedule could not be saved. Please try again.";
+  } finally {
+    scheduleFieldset.disabled = false;
+  }
+});
+
+loadSchedule().catch(() => {
+  scheduleStatus.textContent = "The schedule could not be loaded. Reload this page to try again.";
 });

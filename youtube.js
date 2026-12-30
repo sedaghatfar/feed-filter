@@ -1,5 +1,8 @@
 (async () => {
-  const { blockShorts, hideShorts } = await FeedFilterSettings.getEnabledFilters("youtube");
+  const { blockShorts, hideShorts, searchOnly } = await FeedFilterSettings.getEnabledFilters("youtube");
+  if (searchOnly) {
+    enableSearchOnly();
+  }
   if (!blockShorts && !hideShorts) {
     return;
   }
@@ -32,6 +35,36 @@
       return "/";
     }
     return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+  }
+
+  function enableSearchOnly() {
+    const homeClass = "feed-filter-youtube-home";
+    const updateRoute = () => {
+      document.documentElement.classList.toggle(homeClass, normalizePath(window.location.pathname) === "/");
+    };
+    const style = document.createElement("style");
+    style.textContent = `
+      ytd-browse[page-subtype="home"],
+      html.${homeClass} ytd-page-manager > ytd-browse,
+      :is(ytd-watch-flexy, ytd-watch-grid) #related,
+      ytd-watch-next-secondary-results-renderer,
+      ytd-compact-autoplay-renderer,
+      .html5-video-player :is(
+        .ytp-endscreen-content,
+        .ytp-ce-video,
+        .ytp-ce-playlist,
+        .ytp-autonav-endscreen-upnext-container,
+        .ytp-pause-overlay
+      ) {
+        display: none !important;
+      }
+    `;
+
+    updateRoute();
+    (document.head || document.documentElement).appendChild(style);
+    window.navigation?.addEventListener("currententrychange", updateRoute);
+    document.addEventListener("yt-navigate-finish", updateRoute);
+    window.addEventListener("pageshow", updateRoute);
   }
 
   function isBlockedShortsPage() {

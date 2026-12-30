@@ -5,7 +5,8 @@ const CLEAR_VISITS_MESSAGE = "feed-filter-clear-visits";
 const OPEN_OPTIONS_MESSAGE = "feed-filter-open-options";
 const CLASSIFY_THUMBNAIL_MESSAGE = "feed-filter-classify-thumbnail";
 const {
-  enabledKey, siteSettingsKey, pauseSettingsKey, sites, getSiteSettings, getPauseSettings, getPauseMs
+  enabledKey, siteSettingsKey, pauseSettingsKey, activeHoursKey, sites, getSiteSettings, getPauseSettings,
+  getPauseMs, isActive
 } = FeedFilterSettings;
 const CONSENT_KEY = "usageConsent";
 const DAILY_VISITS_KEY = "dailyVisits";
@@ -55,9 +56,11 @@ async function recordVisit(site) {
     return { error: true };
   }
 
-  const stored = await chrome.storage.local.get([enabledKey, CONSENT_KEY, siteSettingsKey, pauseSettingsKey]);
+  const stored = await chrome.storage.local.get([
+    enabledKey, CONSENT_KEY, siteSettingsKey, pauseSettingsKey, activeHoursKey
+  ]);
   const settings = getSiteSettings(site, stored[siteSettingsKey]?.[site]);
-  if (stored[enabledKey] !== true || settings.block || !settings.pause) {
+  if (!isActive(stored) || settings.block || !settings.pause) {
     return { skip: true };
   }
 

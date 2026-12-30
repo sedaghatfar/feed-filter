@@ -60,6 +60,74 @@ section p {
   margin: 0 0 12px;
 }
 
+.settings-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid #e8e0d6;
+}
+
+.settings-tabs button {
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: #665d54;
+}
+
+.settings-tabs [aria-selected="true"] {
+  border-bottom-color: #4f6549;
+  background: #f7f4ee;
+  color: #2a241d;
+}
+
+#active-hours-panel section:first-child {
+  padding-top: 4px;
+  border-top: 0;
+}
+
+#active-days {
+  display: grid;
+  justify-items: start;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+
+#active-days label {
+  min-height: 28px;
+  gap: 10px;
+}
+
+#today-help,
+.time-controls + .fine-print {
+  margin-top: 8px;
+}
+
+.time-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.time-controls label {
+  display: grid;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.time-controls input {
+  min-height: 38px;
+  padding: 0 8px;
+  border: 1px solid #b4a694;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-weight: 400;
+}
+
 .consent {
   display: flex;
   gap: 10px;
