@@ -3,6 +3,12 @@ globalThis.FeedFilterSettings ??= (() => {
   const enabledKey = "feedFilterEnabled";
   const siteSettingsKey = "siteSettings";
   const pauseSettingsKey = "pauseSettings";
+  const activeHoursKey = "activeHours";
+  const weekdays = [
+    [1, "Monday"], [2, "Tuesday"], [3, "Wednesday"], [4, "Thursday"],
+    [5, "Friday"], [6, "Saturday"], [0, "Sunday"]
+  ];
+  const timePattern = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
   const maxStartingDelaySeconds = 180;
   const maxDelaySeconds = 26;
   const defaultIncrementSeconds = 3;
@@ -32,10 +38,11 @@ globalThis.FeedFilterSettings ??= (() => {
       name: "YouTube", host: "youtube.com", seconds: 3, pauseByDefault: false,
       filters: {
         blockShorts: "Block Shorts pages",
-        hideShorts: "Hide Shorts links and shelves",
+        hideShorts: "Hide Shorts links and rows",
+        searchOnly: "Search-only mode (hide Home feed and recommendations)",
         blurThumbnails: "Blur thumbnails with revealing clothing"
       },
-      filtersOffByDefault: ["blurThumbnails"]
+      filtersOffByDefault: ["searchOnly", "blurThumbnails"]
     }]
   ]);
 
@@ -130,6 +137,30 @@ globalThis.FeedFilterSettings ??= (() => {
     };
   }
 
+  function getActiveHours(saved) {
+    const days = Array.isArray(saved?.days) ? saved.days : weekdays.map(([day]) => day);
+    return {
+      days: weekdays.map(([day]) => day).filter((day) => days.includes(day)),
+      start: typeof saved?.start === "string" && timePattern.test(saved.start) ? saved.start : "00:00",
+      end: typeof saved?.end === "string" && timePattern.test(saved.end) ? saved.end : "23:59"
+    };
+  }
+
+  function isActive(stored, date = new Date()) {
+    if (stored[enabledKey] !== true) {
+      return false;
+    }
+
+    const { days, start, end } = getActiveHours(stored[activeHoursKey]);
+    const day = date.getDay();
+    const time = [date.getHours(), date.getMinutes()].map((part) => String(part).padStart(2, "0")).join(":");
+    if (start <= end) {
+      return days.includes(day) && start <= time && time <= end;
+    }
+
+    return (days.includes(day) && start <= time) || (days.includes((day + 6) % 7) && time <= end);
+  }
+
   function getPauseMs(site, settings, pauseSettings, previousVisits = 0) {
     const { seconds } = sites.get(site);
     const baseDelay = settings.delaySeconds ?? seconds;
@@ -138,8 +169,8 @@ globalThis.FeedFilterSettings ??= (() => {
   }
 
   async function getEnabledFilters(site) {
-    const stored = await chrome.storage.local.get([enabledKey, siteSettingsKey]);
-    if (stored[enabledKey] !== true || !sites.has(site)) {
+    const stored = await chrome.storage.local.get([enabledKey, siteSettingsKey, activeHoursKey]);
+    if (!isActive(stored) || !sites.has(site)) {
       return {};
     }
 
@@ -148,8 +179,8 @@ globalThis.FeedFilterSettings ??= (() => {
   }
 
   return {
-    enabledKey, siteSettingsKey, pauseSettingsKey, maxStartingDelaySeconds, maxDelaySeconds,
+    enabledKey, siteSettingsKey, pauseSettingsKey, activeHoursKey, weekdays, maxStartingDelaySeconds, maxDelaySeconds,
     sites, getSiteKey, getSiteSettings, normalizeSubreddit, getRedditBlockReason,
-    getPauseSettings, getPauseMs, getEnabledFilters
+    getPauseSettings, getPauseMs, getActiveHours, isActive, getEnabledFilters
   };
 })();

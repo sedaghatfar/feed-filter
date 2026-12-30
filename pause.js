@@ -1,15 +1,15 @@
 (async () => {
   const {
-    enabledKey, siteSettingsKey, pauseSettingsKey, getSiteKey, getSiteSettings, getRedditBlockReason,
-    getPauseSettings, getPauseMs
+    enabledKey, siteSettingsKey, pauseSettingsKey, activeHoursKey, getSiteKey, getSiteSettings, getRedditBlockReason,
+    getPauseSettings, getPauseMs, isActive
   } = FeedFilterSettings;
   const site = getSiteKey(window.location.hostname);
   if (!site) {
     return;
   }
 
-  const stored = await chrome.storage.local.get([enabledKey, siteSettingsKey, pauseSettingsKey]);
-  if (stored[enabledKey] !== true) {
+  const stored = await chrome.storage.local.get([enabledKey, siteSettingsKey, pauseSettingsKey, activeHoursKey]);
+  if (!isActive(stored)) {
     return;
   }
 

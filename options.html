@@ -10,54 +10,86 @@
     <main>
       <p class="eyebrow">Feed Filter</p>
       <h1>Settings</h1>
-      <form id="settings-form">
-        <fieldset id="settings" aria-label="Feed Filter settings" disabled>
-          <label class="consent">
-            <input id="enabled" type="checkbox">
-            Enable Feed Filter
-          </label>
-          <section aria-labelledby="site-controls">
-            <h2 id="site-controls">Site controls</h2>
-            <p>Choose a pause, individual feed filters, or both. Blocking a site takes priority. Saved changes apply when you open or reload a site.</p>
-            <div id="sites"></div>
-            <p id="delay-help" class="fine-print">Leave the starting delay blank to use the site's default. The maximum delay below also applies to the first visit.</p>
-          </section>
-          <section aria-labelledby="daily-counts">
-            <h2 id="daily-counts">Privacy and daily counts</h2>
+      <div class="settings-tabs" role="tablist" aria-label="Settings">
+        <button id="site-settings-tab" type="button" role="tab" aria-selected="true"
+          aria-controls="site-settings-panel">Site Settings</button>
+        <button id="active-hours-tab" type="button" role="tab" aria-selected="false"
+          aria-controls="active-hours-panel" tabindex="-1">Active Hours</button>
+      </div>
+      <div id="site-settings-panel" role="tabpanel" aria-labelledby="site-settings-tab">
+        <form id="settings-form">
+          <fieldset id="settings" aria-label="Feed Filter settings" disabled>
             <label class="consent">
-              <input id="consent" type="checkbox" aria-describedby="counts-help">
-              Count visits to paused sites
+              <input id="enabled" type="checkbox">
+              Enable Feed Filter
             </label>
-            <p id="counts-help" class="fine-print">Visit counts stay on this device and reset daily. <a href="privacy.html" target="_blank">Privacy policy</a></p>
-          </section>
-          <section aria-labelledby="pause-delays">
-            <h2 id="pause-delays">Pause delays</h2>
-            <div class="delay-controls">
-              <label class="number-label">
-                Maximum delay
-                <span class="number-with-unit">
-                  <input id="max-delay" type="number" min="1" step="1" required aria-label="Maximum delay in seconds">
-                  <span aria-hidden="true">sec</span>
-                </span>
+            <section aria-labelledby="site-controls">
+              <h2 id="site-controls">Site controls</h2>
+              <p>Choose a pause, individual feed filters, or both. Blocking a site takes priority. Saved changes apply when you open or reload a site.</p>
+              <div id="sites"></div>
+              <p id="delay-help" class="fine-print">Leave the starting delay blank to use the site's default. The maximum delay below also applies to the first visit.</p>
+            </section>
+            <section aria-labelledby="daily-counts">
+              <h2 id="daily-counts">Privacy and daily counts</h2>
+              <label class="consent">
+                <input id="consent" type="checkbox" aria-describedby="counts-help">
+                Count visits to paused sites
               </label>
-              <label class="number-label">
-                Increase per revisit
-                <span class="number-with-unit">
-                  <input id="delay-increment" type="number" min="0" step="1" required
-                    aria-label="Increase per revisit in seconds" aria-describedby="increment-help">
-                  <span aria-hidden="true">sec</span>
-                </span>
-              </label>
+              <p id="counts-help" class="fine-print">Visit counts stay on this device and reset daily. <a href="privacy.html" target="_blank">Privacy policy</a></p>
+            </section>
+            <section aria-labelledby="pause-delays">
+              <h2 id="pause-delays">Pause delays</h2>
+              <div class="delay-controls">
+                <label class="number-label">
+                  Maximum delay
+                  <span class="number-with-unit">
+                    <input id="max-delay" type="number" min="1" step="1" required aria-label="Maximum delay in seconds">
+                    <span aria-hidden="true">sec</span>
+                  </span>
+                </label>
+                <label class="number-label">
+                  Increase per revisit
+                  <span class="number-with-unit">
+                    <input id="delay-increment" type="number" min="0" step="1" required
+                      aria-label="Increase per revisit in seconds" aria-describedby="increment-help">
+                    <span aria-hidden="true">sec</span>
+                  </span>
+                </label>
+              </div>
+              <p id="increment-help" class="fine-print">With daily visit counts on, each revisit to the same site adds this many seconds up to the maximum. Set the increase to 0 for a fixed delay.</p>
+            </section>
+            <div class="actions">
+              <button type="submit">Save settings</button>
+              <button id="clear" class="secondary" type="button">Clear daily counts</button>
             </div>
-            <p id="increment-help" class="fine-print">With daily visit counts on, each revisit to the same site adds this many seconds up to the maximum. Set the increase to 0 for a fixed delay.</p>
-          </section>
-          <div class="actions">
-            <button type="submit">Save settings</button>
-            <button id="clear" class="secondary" type="button">Clear daily counts</button>
-          </div>
-        </fieldset>
-        <p id="status" class="status" role="status"></p>
-      </form>
+          </fieldset>
+          <p id="status" class="status" role="status"></p>
+        </form>
+      </div>
+      <div id="active-hours-panel" role="tabpanel" aria-labelledby="active-hours-tab" hidden>
+        <form id="active-hours-form">
+          <fieldset id="schedule" aria-label="Active hours schedule" disabled>
+            <section aria-labelledby="active-days-heading">
+              <h2 id="active-days-heading">Active days</h2>
+              <p>Choose which days Feed Filter applies your site restrictions.</p>
+              <div id="active-days" role="group" aria-labelledby="active-days-heading" aria-describedby="today-help"></div>
+              <button id="select-all-days" class="secondary" type="button">Select all</button>
+              <p id="today-help" class="fine-print" hidden>Today is already active and can be deselected on another day.</p>
+            </section>
+            <section aria-labelledby="active-hours-heading">
+              <h2 id="active-hours-heading">Active hours</h2>
+              <p>Set the same hours for each selected day. Times use your device’s local time.</p>
+              <div class="time-controls">
+                <label>Start <input id="start-time" type="time" required></label>
+                <label>End <input id="end-time" type="time" required></label>
+              </div>
+              <p class="fine-print">If the end is earlier than the start, the schedule runs into the next morning.</p>
+            </section>
+            <button type="submit">Save schedule</button>
+          </fieldset>
+          <p id="schedule-status" class="status" role="status"></p>
+        </form>
+      </div>
     </main>
     <template id="site-row">
       <article class="site-row">
